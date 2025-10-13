@@ -13,12 +13,15 @@
 */
 
 /* ==============================================================================
-   1. Clustered / Primary Key and Non-Clustered Indexes
+   Clustered / Primary Key and Non-Clustered Indexes
 ============================================================================== */
 
 -- Create a table as a copy of Sales.Customers
 CREATE TABLE Sales.DBCustomers AS
 SELECT * FROM Sales.Customers;
+
+-- Test Query: Select Data
+SELECT * FROM Sales.DBCustomers WHERE CustomerID = 1;
 
 -- Add Primary Key (clustered in InnoDB)
 ALTER TABLE Sales.DBCustomers
@@ -36,12 +39,12 @@ ON Sales.DBCustomers (FirstName);
 CREATE INDEX idx_DBCustomers_CountryScore
 ON Sales.DBCustomers (Country, Score);
 
--- Test Queries
+-- Queries using Composite Index
 SELECT * FROM Sales.DBCustomers WHERE Country='USA' AND Score>500;
 SELECT * FROM Sales.DBCustomers WHERE Score>500 AND Country='USA';
 
 /* ==============================================================================
-   2. Leftmost Prefix Rule Explanation
+   Leftmost Prefix Rule Explanation
 -------------------------------------------------------------------------------
    Composite index on (A,B,C,D) is used efficiently for queries filtering on:
      - A
@@ -51,19 +54,19 @@ SELECT * FROM Sales.DBCustomers WHERE Score>500 AND Country='USA';
 ============================================================================== */
 
 /* ==============================================================================
-   3. Unique Indexes
+   Unique Indexes
 ============================================================================== */
 
 -- Unique Index on Product
 CREATE UNIQUE INDEX idx_Products_Product
 ON Sales.Products (Product);
 
--- Attempt to insert duplicate (should fail if constraint exists)
+-- Attempt to insert duplicate (should fail)
 INSERT INTO Sales.Products (ProductID, Product)
 VALUES (106, 'Caps');
 
 /* ==============================================================================
-   4. Filtered / Functional Indexes (MySQL 8+)
+   Filtered / Functional Indexes (MySQL 8+)
 ============================================================================== */
 
 -- Example: Index only rows where Country='USA' using functional/partial index
@@ -74,7 +77,7 @@ ON Sales.Customers ((CASE WHEN Country='USA' THEN Country ELSE NULL END));
 SELECT * FROM Sales.Customers WHERE Country='USA';
 
 /* ==============================================================================
-   5. Index Monitoring
+   Index Monitoring
 ============================================================================== */
 
 -- Show indexes on a table
@@ -92,7 +95,7 @@ WHERE table_schema = 'Sales'
   AND table_name = 'DBCustomers';
 
 /* ==============================================================================
-   6. Update Statistics / Optimize Table
+   Update Statistics / Optimize Table
 ============================================================================== */
 
 -- Analyze table (update statistics)
@@ -102,3 +105,12 @@ ANALYZE TABLE Sales.Products;
 -- Optimize table (rebuilds table and indexes)
 OPTIMIZE TABLE Sales.DBCustomers;
 OPTIMIZE TABLE Sales.Products;
+
+/* ==============================================================================
+   Notes:
+   - Clustered indexes are only primary keys in MySQL InnoDB.
+   - Columnstore indexes are not natively supported in MySQL InnoDB.
+   - Filtered indexes use functional indexes with CASE WHEN.
+   - Index fragmentation and usage statistics require engine-specific monitoring.
+=================================================================================
+*/
