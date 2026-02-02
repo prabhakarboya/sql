@@ -82,7 +82,7 @@ SELECT
 FROM customers;
 
 /* ============================================================================== 
-   LEFT() & RIGHT() - Substring Extraction
+   LEFT() & RIGHT() - Substring Extraction - Syntax: SUBSTRING(value,start,length)
 =============================================================================== */
 
 -- Retrieve the first two characters of each first name
