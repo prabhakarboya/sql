@@ -41,7 +41,7 @@ FROM customers AS c
 INNER JOIN orders AS o
 ON c.id = o.customer_id;
 
--- LEFT JOIN
+-- LEFT JOIN---Return all rows from left and only matching from right
 /* Get all customers along with their orders, 
    including those without orders */
 SELECT
@@ -53,7 +53,7 @@ FROM customers AS c
 LEFT JOIN orders AS o
 ON c.id = o.customer_id;
 
--- RIGHT JOIN
+-- RIGHT JOINReturn all rows from rightt and only matching from left
 /* Get all customers along with their orders, 
    including orders without matching customers */
 SELECT
@@ -76,7 +76,7 @@ FROM orders AS o
 LEFT JOIN customers AS c
 ON c.id = o.customer_id;
 
--- FULL JOIN (Simulated in MySQL using UNION)
+-- FULL JOIN==Not present in mysql (Simulated in MySQL using UNION)
 /* Get all customers and all orders, even if there’s no match */
 SELECT
     c.id,
@@ -102,7 +102,7 @@ ON c.id = o.customer_id;
    ADVANCED JOINS
 =============================================================================== */
 
--- LEFT ANTI JOIN
+-- LEFT ANTI JOIN--returns rows from left that has no match in right
 /* Get all customers who haven't placed any order */
 SELECT *
 FROM customers AS c
@@ -148,7 +148,7 @@ RIGHT JOIN orders AS o
 ON c.id = o.customer_id
 WHERE c.id IS NULL;
 
--- CROSS JOIN
+-- CROSS JOIN--combines every row from left with every row from right(cartesian join)
 /* Generate all possible combinations of customers and orders */
 SELECT *
 FROM customers
