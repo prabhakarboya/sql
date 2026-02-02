@@ -102,7 +102,7 @@ SELECT
     LastName
 FROM Employees;
 
--- TASK 3: Find employees who are NOT customers using EXCEPT (Simulated in MySQL)
+-- TASK 3: Find employees who are NOT customers using EXCEPT (Simulated in MySQL)--returns unique rows in 1st table that are not in 2nd table
 SELECT
     FirstName,
     LastName
@@ -114,7 +114,7 @@ WHERE NOT EXISTS (
       AND c.LastName = e.LastName
 );
 
--- TASK 4: Find employees who are also customers using INTERSECT (Simulated in MySQL)
+-- TASK 4: Find employees who are also customers using INTERSECT (Simulated in MySQL)--Returns common rows between two SELECT queries.
 SELECT
     FirstName,
     LastName
