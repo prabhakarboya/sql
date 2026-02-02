@@ -89,15 +89,15 @@ SELECT
     CreationTime,
     DATE_FORMAT(CreationTime, '%m-%d-%Y') AS USA_Format,
     DATE_FORMAT(CreationTime, '%d-%m-%Y') AS EURO_Format,
-    DATE_FORMAT(CreationTime, '%d') AS dd,
-    DATE_FORMAT(CreationTime, '%a') AS ddd,
-    DATE_FORMAT(CreationTime, '%W') AS dddd,
-    DATE_FORMAT(CreationTime, '%m') AS MM,
-    DATE_FORMAT(CreationTime, '%b') AS MMM,
-    DATE_FORMAT(CreationTime, '%M') AS MMMM
+    DATE_FORMAT(CreationTime, '%d') AS dd,-----day
+    DATE_FORMAT(CreationTime, '%a') AS ddd,---day name(three letters)
+    DATE_FORMAT(CreationTime, '%W') AS dddd,---day complete name
+    DATE_FORMAT(CreationTime, '%m') AS MM,--month(int int)
+    DATE_FORMAT(CreationTime, '%b') AS MMM,--month(first three letters)
+    DATE_FORMAT(CreationTime, '%M') AS MMMM---month(maonth complete name)
 FROM Sales.Orders;
 
-/* Custom Format Example */
+/* Custom Format Example */----show the creation time like: Day Wed Jan Q1 2026 12:34:56 PM
 SELECT
     OrderID,
     CreationTime,
