@@ -6,13 +6,13 @@
 
    Table of Contents:
      1. Comparison Operators
-        - =, <>, >, >=, <, <=
+        - =, <> (or) !=, >, >=, <, <=
      2. Logical Operators
         - AND, OR, NOT
      3. Range Filtering
         - BETWEEN
      4. Set Filtering
-        - IN
+        - IN,NOT IN
      5. Pattern Matching
         - LIKE
 =================================================================================
