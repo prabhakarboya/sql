@@ -11,7 +11,7 @@
         - AND, OR, NOT
      3. Range Filtering
         - BETWEEN
-     4. Set Filtering
+     4. Set Filtering/Membership Operators
         - IN,NOT IN
      5. Pattern Matching
         - LIKE
@@ -93,6 +93,11 @@ WHERE score >= 100 AND score <= 500;
 SELECT *
 FROM customers
 WHERE country IN ('Germany', 'USA');
+
+--using OR
+SELECT * 
+FROM customers
+WHERE country='Germany' OR country='USA';
 
 /* ============================================================================== 
    PATTERN MATCHING - LIKE
