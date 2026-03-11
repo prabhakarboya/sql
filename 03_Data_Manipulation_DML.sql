@@ -1,4 +1,4 @@
-/* ============================================================================== 
+/* ==============================================================================
    SQL Data Manipulation Language (DML) - MySQL Version
 ------------------------------------------------------------------------------- 
    This guide covers the essential DML commands used for inserting, updating, 
@@ -11,7 +11,8 @@
 =================================================================================
 */
 
-/* ============================================================================== 
+
+/* ==============================================================================
    INSERT
 =============================================================================== */
 
@@ -22,15 +23,14 @@ VALUES
     (6, 'Anna', 'USA', NULL),
     (7, 'Sam', NULL, 100);
 
--- Incorrect column order (this example will work in MySQL if column order matches table)
+-- Insert another record
 INSERT INTO customers (id, first_name, country, score)
 VALUES 
     (8, 'Max', 'USA', NULL);
 
--- Incorrect data type in values (will cause error in MySQL)
+-- Incorrect data type example (will cause error)
 -- INSERT INTO customers (id, first_name, country, score)
--- VALUES 
---     ('Max', 9, 'Max', NULL);
+-- VALUES ('Max', 9, 'Max', NULL);
 
 -- Insert a new record with full column values
 INSERT INTO customers (id, first_name, country, score)
@@ -41,10 +41,11 @@ INSERT INTO customers
 VALUES 
     (9, 'Andreas', 'Germany', NULL);
 
--- Insert a record with only id and first_name (other columns will be NULL or default values)
+-- Insert a record with only id and first_name
 INSERT INTO customers (id, first_name)
 VALUES 
     (10, 'Sahra');
+
 
 /* #2 Method: INSERT DATA USING SELECT - Moving Data From One Table to Another */
 -- Copy data from the 'customers' table into 'persons'
@@ -56,7 +57,8 @@ SELECT
     'Unknown'
 FROM customers;
 
-/* ============================================================================== 
+
+/* ==============================================================================
    UPDATE
 =============================================================================== */
 
@@ -81,7 +83,8 @@ SELECT *
 FROM customers
 WHERE score IS NULL;
 
-/* ============================================================================== 
+
+/* ==============================================================================
    DELETE
 =============================================================================== */
 
@@ -99,3 +102,73 @@ DELETE FROM persons;
 
 -- Faster method to delete all rows, especially useful for large tables
 TRUNCATE TABLE persons;
+
+
+
+/* ==============================================================================
+   DIFFERENCES BETWEEN IMPORTANT SQL COMMANDS
+=============================================================================== */
+
+/*
+DELETE
+------
+• Removes rows from a table
+• Can use WHERE condition
+• Table structure remains
+• Slower for large tables
+• Can be rolled back before COMMIT
+
+Example:
+DELETE FROM customers WHERE id = 5;
+
+
+
+TRUNCATE
+--------
+• Removes ALL rows from a table
+• Cannot use WHERE condition
+• Much faster than DELETE
+• Resets AUTO_INCREMENT counter
+• Table structure remains
+• Usually cannot be rolled back
+
+Example:
+TRUNCATE TABLE customers;
+
+
+
+DROP
+----
+• Completely removes the table
+• Deletes both structure and data
+• Table no longer exists
+• Cannot be rolled back
+
+Example:
+DROP TABLE customers;
+
+
+
+UPDATE
+------
+• Used to modify existing rows
+• Can update one or more columns
+• Requires WHERE clause to avoid updating all rows
+
+Example:
+UPDATE customers
+SET score = 500
+WHERE id = 3;
+
+
+
+ALTER
+-----
+• Used to change table structure
+• Can add, modify, or remove columns
+• Part of DDL (Data Definition Language)
+
+Example:
+ALTER TABLE customers
+ADD email VARCHAR(50);
+*/
