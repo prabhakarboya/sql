@@ -11,7 +11,8 @@
     2. SUM
     3. AVG
     4. MAX / MIN
-    5. ROLLING SUM & AVERAGE Use Case
+    5. ROLLING SUM & AVERAGE Use Case===>sum/avg within a specified window
+    6.Running Total--->sum/avg from starting row to current row(rows between unbounded preceeding and current row)
 =============================================================================== 
 */
 
