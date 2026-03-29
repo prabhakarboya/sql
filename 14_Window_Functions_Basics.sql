@@ -220,10 +220,11 @@ FROM (
     FROM orders
 ) AS t;
 
+/* RULE 3: SQL executes window functions after where clause
 /* ============================================================================== 
    SQL WINDOW FUNCTIONS | GROUP BY
 =============================================================================== */
-
+----->window functions can be used together with GROUP BY in the same query ,only if the same columns are used
 /* TASK 12: 
    Rank customers by their total sales 
 */
@@ -233,3 +234,5 @@ SELECT
     RANK() OVER (ORDER BY SUM(sales) DESC) AS Rank_Customers
 FROM orders
 GROUP BY customer_id;
+
+
