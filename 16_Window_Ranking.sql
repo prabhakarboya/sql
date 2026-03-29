@@ -7,9 +7,9 @@
    distributions on ordered data.
 
    Table of Contents:
-     1. ROW_NUMBER
-     2. RANK
-     3. DENSE_RANK
+     1. ROW_NUMBER---Assign a unique value to each row ,doesnt handle ties
+     2. RANK---------Assign a rank to each row by handling ties,leaves gaps in ranking
+     3. DENSE_RANK--Assign a rank to each row by handling ties,doesnt leaves gaps in ranking
      4. NTILE
      5. CUME_DIST
 ================================================================================= 
