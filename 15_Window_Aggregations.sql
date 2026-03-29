@@ -18,7 +18,11 @@
 /* ============================================================ 
    SQL WINDOW AGGREGATION | COUNT
 ============================================================ */
+/*
+  ---count(*)---->count all the rows in the table regardless whether any value is null 
+------count(column) --->count only non null values
 
+/*
 /* TASK 1:
    Find the Total Number of Orders and the Total Number of Orders for Each Customer
 */
