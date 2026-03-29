@@ -60,7 +60,7 @@ GROUP BY customer_id;
 /* ============================================================ 
    SQL WINDOW VALUE | FIRST & LAST VALUE
 ============================================================ */
-
+---Default unbounded preceeding and curr row
 /* TASK 3:
    Find the Lowest and Highest Sales for Each Product,
    and determine the difference between the current Sales and the lowest Sales for each Product.
