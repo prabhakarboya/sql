@@ -132,3 +132,304 @@ SELECT
     NULLIF(TRIM(Category), '') AS Policy2,
     COALESCE(NULLIF(TRIM(Category), ''), 'unknown') AS Policy3
 FROM Orders;
+
+
+
+=================================================================
+          IF NULL
+============================================================
+
+`IFNULL()` is a **very commonly used MySQL function** to handle NULL values. It's simpler than `COALESCE()` and is frequently used in **real-world queries and interviews**.
+
+---
+
+# 🧠 What is `IFNULL()`?
+
+**Definition:**
+`IFNULL()` returns a **replacement value** if the given expression is NULL.
+
+If the value is **NOT NULL**, it returns the original value.
+
+---
+
+# 🔹 Syntax
+
+```sql
+IFNULL(expression, replacement_value)
+```
+
+* `expression` → value to check
+* `replacement_value` → value to use if NULL
+
+---
+
+# 📌 Example 1 — Basic IFNULL()
+
+```sql
+SELECT IFNULL(NULL, 100);
+```
+
+## ✅ Output
+
+```text
+100
+```
+
+Because:
+
+* First value = NULL
+* So replacement value (100) is returned.
+
+---
+
+# 📌 Example 2 — Replace NULL Values in Table
+
+Suppose table:
+
+```text
+Customers
+-------------------------
+CustomerID | Score
+-------------------------
+1           | 80
+2           | NULL
+3           | 60
+```
+
+Query:
+
+```sql
+SELECT 
+    CustomerID,
+    Score,
+    IFNULL(Score, 0) AS NewScore
+FROM Customers;
+```
+
+## ✅ Output
+
+```text
+CustomerID | Score | NewScore
+1           | 80    | 80
+2           | NULL  | 0
+3           | 60    | 60
+```
+
+✔ Very common real-world use.
+
+---
+
+# 📌 Example 3 — IFNULL with Strings
+
+```sql
+SELECT 
+    FirstName,
+    LastName,
+    CONCAT(FirstName, ' ', IFNULL(LastName, '')) AS FullName
+FROM Customers;
+```
+
+## Why use this?
+
+Without `IFNULL()`:
+
+```text
+FullName becomes NULL if LastName is NULL
+```
+
+With `IFNULL()`:
+
+```text
+LastName becomes empty string → FullName works correctly
+```
+
+---
+
+# 📌 Example 4 — IFNULL in Calculations
+
+```sql
+SELECT 
+    Score,
+    IFNULL(Score, 0) + 10 AS BonusScore
+FROM Customers;
+```
+
+✔ Prevents NULL math errors.
+
+---
+
+# 📌 Example 5 — IFNULL with Aggregates
+
+```sql
+SELECT 
+    AVG(IFNULL(Score, 0)) AS AvgScore
+FROM Customers;
+```
+
+Used when you want:
+
+```text
+NULL values treated as 0
+```
+
+---
+
+# 📌 Example 6 — IFNULL with Price Calculation
+
+```sql
+SELECT 
+    ProductName,
+    Price,
+    IFNULL(Discount, 0) AS DiscountValue,
+    Price - IFNULL(Discount, 0) AS FinalPrice
+FROM Products;
+```
+
+Very useful in **e-commerce systems**.
+
+---
+
+# 🆚 IFNULL vs COALESCE (Very Important)
+
+This is a **common interview question**.
+
+| Feature      | IFNULL                | COALESCE        |
+| ------------ | --------------------- | --------------- |
+| Arguments    | Only 2                | Multiple        |
+| SQL Standard | ❌ No (MySQL-specific) | ✅ Yes           |
+| Flexibility  | Low                   | High            |
+| Performance  | Slightly faster       | Slightly slower |
+
+---
+
+## Example — Difference
+
+### IFNULL
+
+```sql
+SELECT IFNULL(NULL, 10);
+```
+
+✔ Works
+
+But:
+
+```sql
+SELECT IFNULL(NULL, NULL, 10);
+```
+
+❌ Error (only 2 arguments allowed)
+
+---
+
+### COALESCE
+
+```sql
+SELECT COALESCE(NULL, NULL, 10);
+```
+
+✔ Works
+Returns:
+
+```text
+10
+```
+
+---
+
+# 📌 When to Use IFNULL()
+
+Use `IFNULL()` when:
+
+✔ You only need **one replacement value**
+✔ You're working only in **MySQL**
+✔ You want simple NULL handling
+
+Example:
+
+```sql
+IFNULL(score, 0)
+```
+
+---
+
+# 📌 When to Use COALESCE()
+
+Use `COALESCE()` when:
+
+✔ Multiple fallback values exist
+✔ Writing **standard SQL**
+✔ Working across multiple databases
+
+Example:
+
+```sql
+COALESCE(phone1, phone2, phone3)
+```
+
+---
+
+# ⚠ Common Mistakes
+
+## ❌ Mistake 1 — Forgetting second argument
+
+```sql
+SELECT IFNULL(score);
+```
+
+❌ Invalid
+
+✔ Correct:
+
+```sql
+SELECT IFNULL(score, 0);
+```
+
+---
+
+## ❌ Mistake 2 — Using IFNULL in WHERE incorrectly
+
+Wrong:
+
+```sql
+WHERE Score = IFNULL(NULL, 0)
+```
+
+Better:
+
+```sql
+WHERE Score IS NULL
+```
+
+---
+
+# 🔥 Real Interview Use Cases
+
+These are very commonly asked:
+
+### Replace NULL scores
+
+```sql
+SELECT IFNULL(score, 0)
+FROM Students;
+```
+
+---
+
+### Replace NULL names
+
+```sql
+SELECT IFNULL(name, 'Unknown')
+FROM Users;
+```
+
+---
+
+### Prevent NULL in math
+
+```sql
+SELECT price - IFNULL(discount, 0)
+FROM Products;
+```
+
+---
