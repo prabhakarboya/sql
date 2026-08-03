@@ -1,24 +1,32 @@
-/* ============================================================================== 
+/* ==============================================================================
    SQL Stored Procedures - MySQL 8+
-------------------------------------------------------------------------------- 
-   This script shows how to work with stored procedures in MySQL 8+, 
-   including parameters, variables, multiple queries, IF/ELSE, and error handling.
-================================================================================= */
+-------------------------------------------------------------------------------
+   This script demonstrates:
+   1. Basic Stored Procedure
+   2. Procedure with Parameters
+   3. Multiple Result Sets
+   4. Variables
+   5. IF Statement
+   6. Error Handling
+================================================================================ */
 
-/* ============================================================================== 
-   Basic Stored Procedure
+
+/* ==============================================================================
+   BASIC STORED PROCEDURE
 ============================================================================== */
+
+DROP PROCEDURE IF EXISTS GetCustomerSummary;
 
 DELIMITER $$
 
 CREATE PROCEDURE GetCustomerSummary()
 BEGIN
-    SELECT 
+    SELECT
         COUNT(*) AS TotalCustomers,
         AVG(Score) AS AvgScore
     FROM Customers
     WHERE Country = 'USA';
-END$$
+END $$
 
 DELIMITER ;
 
@@ -26,20 +34,22 @@ DELIMITER ;
 CALL GetCustomerSummary();
 
 
-/* ============================================================================== 
-   Parameters in Stored Procedure
+/* ==============================================================================
+   PARAMETERS IN STORED PROCEDURE
 ============================================================================== */
+
+DROP PROCEDURE IF EXISTS GetCustomerSummaryParam;
 
 DELIMITER $$
 
 CREATE PROCEDURE GetCustomerSummaryParam(IN CountryName VARCHAR(50))
 BEGIN
-    SELECT 
+    SELECT
         COUNT(*) AS TotalCustomers,
         AVG(Score) AS AvgScore
     FROM Customers
     WHERE Country = CountryName;
-END$$
+END $$
 
 DELIMITER ;
 
@@ -48,29 +58,34 @@ CALL GetCustomerSummaryParam('Germany');
 CALL GetCustomerSummaryParam('USA');
 
 
-/* ============================================================================== 
-   Multiple Queries in Stored Procedure
+/* ==============================================================================
+   MULTIPLE RESULT SETS
 ============================================================================== */
+
+DROP PROCEDURE IF EXISTS GetCustomerSummaryMulti;
 
 DELIMITER $$
 
 CREATE PROCEDURE GetCustomerSummaryMulti(IN CountryName VARCHAR(50))
 BEGIN
-    -- Query 1: Total Customers and Avg Score
-    SELECT 
+
+    -- Query 1
+    SELECT
         COUNT(*) AS TotalCustomers,
         AVG(Score) AS AvgScore
     FROM Customers
     WHERE Country = CountryName;
 
-    -- Query 2: Total Orders and Total Sales
-    SELECT 
+    -- Query 2
+    SELECT
         COUNT(o.OrderID) AS TotalOrders,
         SUM(o.Sales) AS TotalSales
     FROM Orders o
-    JOIN Customers c ON c.CustomerID = o.CustomerID
+    JOIN Customers c
+        ON c.CustomerID = o.CustomerID
     WHERE c.Country = CountryName;
-END$$
+
+END $$
 
 DELIMITER ;
 
@@ -79,42 +94,60 @@ CALL GetCustomerSummaryMulti('Germany');
 CALL GetCustomerSummaryMulti('USA');
 
 
-/* ============================================================================== 
-   Variables and IF/ELSE in Stored Procedure
+/* ==============================================================================
+   VARIABLES AND IF
 ============================================================================== */
+
+DROP PROCEDURE IF EXISTS GetCustomerSummaryVars;
 
 DELIMITER $$
 
 CREATE PROCEDURE GetCustomerSummaryVars(IN CountryName VARCHAR(50))
 BEGIN
-    DECLARE TotalCustomers INT DEFAULT 0;
-    DECLARE AvgScore FLOAT DEFAULT 0;
 
-    -- Check for NULL scores and update
-    IF EXISTS (SELECT 1 FROM Customers WHERE Score IS NULL AND Country = CountryName) THEN
+    DECLARE TotalCustomers INT DEFAULT 0;
+    DECLARE AvgScore DECIMAL(10,2) DEFAULT 0;
+
+    -- Check NULL scores
+    IF EXISTS (
+        SELECT 1
+        FROM Customers
+        WHERE Score IS NULL
+          AND Country = CountryName
+    ) THEN
+
         UPDATE Customers
         SET Score = 0
-        WHERE Score IS NULL AND Country = CountryName;
+        WHERE Score IS NULL
+          AND Country = CountryName;
+
     END IF;
 
-    -- Assign variables
-    SELECT COUNT(*) INTO TotalCustomers,
-           AVG(Score) INTO AvgScore
+    -- Store values into variables
+    SELECT
+        COUNT(*),
+        AVG(Score)
+    INTO
+        TotalCustomers,
+        AvgScore
     FROM Customers
     WHERE Country = CountryName;
 
     -- Display variables
     SELECT CONCAT('Total Customers from ', CountryName, ': ', TotalCustomers) AS Message;
+
     SELECT CONCAT('Average Score from ', CountryName, ': ', AvgScore) AS Message;
 
-    -- Query Orders
-    SELECT 
+    -- Orders Summary
+    SELECT
         COUNT(o.OrderID) AS TotalOrders,
         SUM(o.Sales) AS TotalSales
     FROM Orders o
-    JOIN Customers c ON c.CustomerID = o.CustomerID
+    JOIN Customers c
+        ON c.CustomerID = o.CustomerID
     WHERE c.Country = CountryName;
-END$$
+
+END $$
 
 DELIMITER ;
 
@@ -123,51 +156,85 @@ CALL GetCustomerSummaryVars('Germany');
 CALL GetCustomerSummaryVars('USA');
 
 
-/* ============================================================================== 
-   Error Handling in Stored Procedure
+/* ==============================================================================
+   ERROR HANDLING
 ============================================================================== */
+
+DROP PROCEDURE IF EXISTS GetCustomerSummaryError;
 
 DELIMITER $$
 
 CREATE PROCEDURE GetCustomerSummaryError(IN CountryName VARCHAR(50))
 BEGIN
+
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
     BEGIN
-        SELECT 'An error occurred during procedure execution' AS ErrorMsg;
+        SELECT 'An error occurred during procedure execution.' AS ErrorMessage;
     END;
 
     DECLARE TotalCustomers INT DEFAULT 0;
-    DECLARE AvgScore FLOAT DEFAULT 0;
+    DECLARE AvgScore DECIMAL(10,2) DEFAULT 0;
 
-    -- Check for NULL scores
-    IF EXISTS (SELECT 1 FROM Customers WHERE Score IS NULL AND Country = CountryName) THEN
+    -- Check NULL scores
+    IF EXISTS (
+        SELECT 1
+        FROM Customers
+        WHERE Score IS NULL
+          AND Country = CountryName
+    ) THEN
+
         UPDATE Customers
         SET Score = 0
-        WHERE Score IS NULL AND Country = CountryName;
+        WHERE Score IS NULL
+          AND Country = CountryName;
+
     END IF;
 
-    -- Assign variables
-    SELECT COUNT(*) INTO TotalCustomers,
-           AVG(Score) INTO AvgScore
+    -- Store values
+    SELECT
+        COUNT(*),
+        AVG(Score)
+    INTO
+        TotalCustomers,
+        AvgScore
     FROM Customers
     WHERE Country = CountryName;
 
-    -- Display variables
+    -- Display
     SELECT CONCAT('Total Customers from ', CountryName, ': ', TotalCustomers) AS Message;
+
     SELECT CONCAT('Average Score from ', CountryName, ': ', AvgScore) AS Message;
 
-    -- Intentional error for demonstration (division by zero)
-    SELECT COUNT(o.OrderID) AS TotalOrders,
-           SUM(o.Sales) AS TotalSales,
-           1/0 AS FaultyCalculation
-    FROM Orders o
-    JOIN Customers c ON c.CustomerID = o.CustomerID
-    WHERE c.Country = CountryName;
-END$$
+    -- Generate a custom exception
+    SIGNAL SQLSTATE '45000'
+    SET MESSAGE_TEXT = 'This is a custom error generated for demonstration.';
+
+END $$
 
 DELIMITER ;
 
 -- Execute
 CALL GetCustomerSummaryError('Germany');
 CALL GetCustomerSummaryError('USA');
-CALL GetCustomerSummary();
+
+
+/* ==============================================================================
+   SHOW ALL PROCEDURES
+============================================================================== */
+
+SHOW PROCEDURE STATUS
+WHERE Db = DATABASE();
+
+
+/* ==============================================================================
+   VIEW PROCEDURE SOURCE
+============================================================================== */
+
+SHOW CREATE PROCEDURE GetCustomerSummary;
+
+
+/* ==============================================================================
+   DROP PROCEDURE
+============================================================================== */
+
+-- DROP PROCEDURE IF EXISTS GetCustomerSummary;
